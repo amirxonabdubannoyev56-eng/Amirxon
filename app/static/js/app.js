@@ -54,8 +54,16 @@
 
   document.querySelectorAll('input[type=month][data-autosubmit]').forEach(i => i.addEventListener('change', () => i.form.submit()));
 
+  const sidebar = document.querySelector('.sidebar');
+  const setMenu = open => {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+  };
   const menu = document.querySelector('.menu-btn');
-  if (menu) menu.addEventListener('click', () => document.querySelector('.sidebar').classList.toggle('open'));
+  if (menu) menu.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
+  document.querySelectorAll('.menu-close, .sidebar-backdrop').forEach(el => el.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
   const sectorSelect = document.querySelector('select[data-theme-switch]');
   if (sectorSelect) sectorSelect.addEventListener('change', () => {

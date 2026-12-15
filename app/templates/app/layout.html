@@ -3,11 +3,13 @@
 {% set ep = request.endpoint %}
 {% set mkey = request.view_args.get('key') if request.view_args else None %}
 <div class="app">
+  <div class="sidebar-backdrop"></div>
   <aside class="sidebar">
     <div class="head">
       <div class="biz">
         <div class="sector-icon"><i class="bi bi-{{ g.sector.icon }}"></i></div>
         <div><b>{{ g.biz.name }}</b><span>{{ g.sector.title }}</span></div>
+        <button class="icon-btn menu-close" type="button" aria-label="Menyuni yopish"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
     <nav class="nav">
