@@ -1,0 +1,23 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Gmail tasdiqlash{% endblock %}
+{% block auth %}
+<h1>Gmail'ni tasdiqlang</h1>
+<div class="step-info"><i class="bi bi-envelope-check"></i>
+  <div>{{ {'register':"Ro'yxatdan o'tishni yakunlash", 'login':'Tizimga kirish', 'reset':'Parolni tiklash'}[purpose] }} uchun
+  <b>{{ email }}</b> manziliga 6 xonali kod yuborildi. Kod 10 daqiqa amal qiladi.</div></div>
+{% include "_flashes.html" %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="code">Tasdiqlash kodi</label>
+    <input class="input code-input" id="code" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" placeholder="••••••" required autofocus>
+  </div>
+  <button class="btn btn-block" type="submit"><i class="bi bi-shield-check"></i> Tasdiqlash</button>
+</form>
+<form method="post" action="{{ url_for('auth.resend') }}" style="text-align:center;margin-top:1rem">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <span class="small muted">Kod kelmadimi? Spam papkasini tekshiring yoki</span>
+  <button class="btn btn-ghost btn-sm" type="submit"><i class="bi bi-arrow-clockwise"></i> qayta yuboring</button>
+</form>
+<p class="small" style="text-align:center"><a href="{{ url_for('auth.login', sector=sector.key) }}"><i class="bi bi-arrow-left"></i> Orqaga</a></p>
+{% endblock %}

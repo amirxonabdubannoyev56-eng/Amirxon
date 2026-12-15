@@ -1,0 +1,28 @@
+{% macro growth_badge(g, trend, unit='%') -%}
+  {%- if g is none -%}<span class="badge new"><i class="bi bi-stars"></i> yangi</span>
+  {%- else -%}<span class="badge {{ trend }}"><i class="bi bi-{{ 'arrow-up-right' if g > 0 else ('arrow-down-right' if g < 0 else 'dash') }}"></i>{{ '%+.1f'|format(g) }}{{ unit if unit == '%' else ' ' ~ unit }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro pct_cell(g, better='up') -%}
+  {%- if g is none -%}<span class="muted">—</span>
+  {%- else -%}<span class="{{ ('pos' if (g > 0) == (better == 'up') else 'neg') if g != 0 else 'muted' }}">{{ '%+.1f'|format(g) }}%</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro month_picker(endpoint, ym) -%}
+<form class="month-picker" method="get" action="{{ url_for(endpoint, **kwargs) }}">
+  <a href="{{ url_for(endpoint, oy=shift_month(ym, -1), **kwargs) }}" title="Oldingi oy"><i class="bi bi-chevron-left"></i></a>
+  <input type="month" name="oy" value="{{ ym }}" data-autosubmit aria-label="Oy">
+  <a href="{{ url_for(endpoint, oy=shift_month(ym, 1), **kwargs) }}" title="Keyingi oy"><i class="bi bi-chevron-right"></i></a>
+</form>
+{%- endmacro %}
+
+{% macro insight_list(items) -%}
+{% for level, title, text in items %}
+<div class="insight {{ level }}">
+  <div class="dot"><i class="bi bi-{{ {'danger':'exclamation-octagon','warn':'exclamation-triangle','info':'lightbulb','ok':'check2-circle'}[level] }}"></i></div>
+  <div><b>{{ title }}</b><p>{{ text }}</p></div>
+</div>
+{% endfor %}
+{%- endmacro %}

@@ -1,0 +1,27 @@
+{% extends "app/layout.html" %}
+{% block title %}Sozlamalar{% endblock %}
+{% block heading %}<i class="bi bi-gear"></i> Sozlamalar{% endblock %}
+{% block content %}
+<div class="grid cols-2" style="max-width:1000px">
+  <div class="card">
+    <h3>Biznes ma'lumotlari</h3>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="profile">
+      <div class="field"><label>Biznes nomi</label><input class="input" name="name" value="{{ g.biz.name }}" required></div>
+      <div class="field"><label>Biznes turi</label><input class="input" value="{{ g.sector.title }}" disabled></div>
+      <div class="field"><label>Gmail</label><input class="input" value="{{ g.biz.email }}" disabled></div>
+      <button class="btn"><i class="bi bi-check2"></i> Saqlash</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Parolni o'zgartirish</h3>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+      <div class="field"><label>Joriy parol</label><input class="input" type="password" name="old" required></div>
+      <div class="field"><label>Yangi parol</label><input class="input" type="password" name="password" minlength="8" required></div>
+      <div class="field"><label>Yangi parolni takrorlang</label><input class="input" type="password" name="password2" minlength="8" required></div>
+      <button class="btn"><i class="bi bi-key"></i> Parolni yangilash</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Yangi parol{% endblock %}
+{% block auth %}
+<h1>Yangi parol o'rnating</h1>
+{% include "_flashes.html" %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="field"><label for="password">Yangi parol</label>
+    <div class="input-icon"><i class="bi bi-lock"></i><input class="input" id="password" type="password" name="password" minlength="8" required autofocus>
+      <button type="button" class="pw-toggle"><i class="bi bi-eye"></i></button></div></div>
+  <div class="field"><label for="password2">Parolni takrorlang</label>
+    <div class="input-icon"><i class="bi bi-lock"></i><input class="input" id="password2" type="password" name="password2" minlength="8" required></div></div>
+  <p class="small muted">Kamida 8 belgi, harf va raqam bo'lishi shart.</p>
+  <button class="btn btn-block" type="submit"><i class="bi bi-check2"></i> Saqlash</button>
+</form>
+{% endblock %}

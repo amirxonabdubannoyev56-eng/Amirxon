@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block body %}
+{% set ep = request.endpoint %}
+{% set mkey = request.view_args.get('key') if request.view_args else None %}
+<div class="app">
+  <aside class="sidebar">
+    <div class="head">
+      <div class="biz">
+        <div class="sector-icon"><i class="bi bi-{{ g.sector.icon }}"></i></div>
+        <div><b>{{ g.biz.name }}</b><span>{{ g.sector.title }}</span></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}"><i class="bi bi-speedometer2"></i> Bosh sahifa</a>
+      <div class="sec">{{ g.sector.title }}</div>
+      {% for m in g.sector.modules %}
+      <a href="{{ url_for('main.module_list', key=m.key) }}" class="{{ 'active' if mkey == m.key }}"><i class="bi bi-{{ m.icon }}"></i> {{ m.title }}</a>
+      {% endfor %}
+      <div class="sec">Tahlil</div>
+      <a href="{{ url_for('main.finance') }}" class="{{ 'active' if ep == 'main.finance' }}"><i class="bi bi-wallet2"></i> Kirim-chiqim</a>
+      <a href="{{ url_for('main.reports') }}" class="{{ 'active' if ep == 'main.reports' }}"><i class="bi bi-bar-chart-line"></i> Hisobotlar</a>
+      <a href="{{ url_for('main.strategy') }}" class="{{ 'active' if ep == 'main.strategy' }}"><i class="bi bi-bullseye"></i> Strategiya</a>
+      <a href="{{ url_for('main.settings') }}" class="{{ 'active' if ep == 'main.settings' }}"><i class="bi bi-gear"></i> Sozlamalar</a>
+    </nav>
+    <div class="foot">
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button type="submit"><i class="bi bi-box-arrow-left"></i> Chiqish</button>
+      </form>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <button class="icon-btn menu-btn" type="button" aria-label="Menyu"><i class="bi bi-list"></i></button>
+        <h1>{% block heading %}{% endblock %}</h1>
+      </div>
+      <div class="small muted nowrap"><i class="bi bi-calendar3"></i> {{ today().strftime('%d.%m.%Y') }}</div>
+    </header>
+    <main class="page">
+      {% include "_flashes.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

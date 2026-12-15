@@ -1,0 +1,87 @@
+{% extends "app/layout.html" %}
+{% from "app/_macros.html" import growth_badge, month_picker, insight_list %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block heading %}<i class="bi bi-speedometer2"></i> Bosh sahifa{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="left">
+    <div><b>{{ month_label(ym) }}</b> <span class="muted small">— {{ month_label(prev_ym) }} bilan taqqoslanmoqda{% if same %} (oy tugamagani uchun ikkala oyning 1–{{ same[2] }} kunlari olinadi){% endif %}</span></div>
+  </div>
+  <div class="right">{{ month_picker('main.dashboard', ym) }}</div>
+</div>
+
+<div class="grid kpis mb">
+  {% for c in cards %}
+  <div class="card kpi">
+    <div class="k-top">{{ c.label }} <span class="k-icon"><i class="bi bi-{{ c.icon }}"></i></span></div>
+    <div class="k-value">{{ c.value_fmt }}</div>
+    {% if same and c.same_growth is defined %}
+    <div class="k-foot">{{ growth_badge(c.same_growth, c.same_trend, c.growth_unit) }} <span>o'tgan oyning 1–{{ same[2] }} kunlari: {{ c.same_prev_fmt }}</span></div>
+    <div class="same">O'tgan oy jami: <b>{{ c.prev_fmt }}</b></div>
+    {% else %}
+    <div class="k-foot">{{ growth_badge(c.growth, c.trend, c.growth_unit) }} <span>o'tgan oy: {{ c.prev_fmt }}</span></div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid cols-3 mb">
+  {% for i in infos %}
+  <a class="card info {{ i.level }}" href="{{ url_for('main.module_list', key=i.link) }}" style="color:inherit;text-decoration:none">
+    <div class="i-icon"><i class="bi bi-{{ i.icon }}"></i></div>
+    <div style="min-width:0"><div class="i-label">{{ i.label }}</div><div class="i-value">{{ i.value|fmt(i.fmt) }}</div><div class="i-note" title="{{ i.note }}">{{ i.note }}</div></div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="grid cols-3 mb">
+  <div class="card span-2">
+    <div class="card-head"><h3>Daromad, xarajat va foyda (12 oy)</h3><a class="small" href="{{ url_for('main.reports', oy=ym) }}">Batafsil hisobot <i class="bi bi-arrow-right"></i></a></div>
+    <div class="chart-box"><canvas data-chart='{{ {"type":"trend","labels":series|map(attribute="short")|list,"income":series|map(attribute="income")|list,"expense":series|map(attribute="expense")|list,"profit":series|map(attribute="profit")|list}|tojson }}'></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3><i class="bi bi-bullseye"></i> Oylik maqsad</h3><a class="small" href="{{ url_for('main.strategy', oy=ym) }}">Belgilash</a></div>
+    {% for gl in goals %}
+    <div class="goal">
+      <div class="row"><b>{{ gl.label }}</b>{% if gl.target %}<span>{{ '%.0f'|format(gl.pct) }}%</span>{% endif %}</div>
+      {% if gl.target %}
+      <div class="progress"><div style="width:{{ [gl.pct, 100]|min }}%"></div></div>
+      <div class="small muted" style="margin-top:.35rem">{{ gl.actual|fmt('money') }} / {{ gl.target|fmt('money') }}
+        {% if gl.forecast is not none and days.remaining > 0 %}<br>Prognoz: <b class="{{ 'pos' if gl.on_track else 'neg' }}">{{ gl.forecast|fmt('money') }}</b>{% endif %}</div>
+      {% else %}
+      <div class="small muted">Maqsad belgilanmagan. Joriy natija: {{ gl.actual|fmt('money') }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid cols-2 mb">
+  {% for ch in charts %}
+  <div class="card">
+    <div class="card-head"><h3>{{ ch.title }}</h3><span class="small muted">{{ month_label(ym) }}</span></div>
+    {% if ch["values"] %}
+    <div class="chart-box"><canvas data-chart='{{ {"labels":ch.labels,"values":ch["values"],"fmt":ch.fmt,"title":ch.title,"horizontal":true}|tojson }}'></canvas></div>
+    {% else %}<div class="empty"><i class="bi bi-bar-chart"></i>Bu oy uchun ma'lumot yo'q</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><h3><i class="bi bi-lightbulb"></i> Tavsiyalar</h3><a class="small" href="{{ url_for('main.strategy', oy=ym) }}">Barcha strategiyalar <i class="bi bi-arrow-right"></i></a></div>
+    {{ insight_list(insights) }}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3><i class="bi bi-clock-history"></i> Oxirgi kirim-chiqimlar</h3><a class="small" href="{{ url_for('main.finance') }}">Hammasi</a></div>
+    {% if recent %}
+    <table><tbody>
+      {% for t in recent %}
+      <tr><td class="nowrap small muted">{{ t.date }}</td><td>{{ t.category }}{% if t.source_module %} <span class="tag auto">avto</span>{% endif %}</td>
+        <td class="num {{ 'pos' if t.kind == 'income' else 'neg' }}">{{ '+' if t.kind == 'income' else '−' }}{{ t.amount|fmt('money') }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+    {% else %}<div class="empty"><i class="bi bi-inbox"></i>Hali yozuvlar yo'q. Chap menyudan boshlang.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Biznes sohangizni tanlang{% endblock %}
+{% block theme %}default{% endblock %}
+{% block body %}
+<section class="landing-hero">
+  <div class="brand"><span class="logo"><i class="bi bi-graph-up-arrow"></i></span> BiznesPro</div>
+  <h1>Biznesingizni bir joydan boshqaring va vaqtingizni tejang</h1>
+  <p>Ombor, sotuv, xarajat va hisobotlar avtomatik hisoblanadi. Har oy o'sish foizi va strategik tavsiyalarni oling.</p>
+  <div class="hero-points">
+    <span><i class="bi bi-shield-check"></i> Gmail orqali ikki bosqichli kirish</span>
+    <span><i class="bi bi-lightning-charge"></i> Avtomatik hisob-kitob</span>
+    <span><i class="bi bi-bar-chart-line"></i> Oyma-oy o'sish tahlili</span>
+  </div>
+</section>
+<div style="text-align:center;margin-top:-5.6rem;position:relative;z-index:2;color:#fff;font-weight:600;margin-bottom:1.2rem">Kirish uchun biznes yo'nalishingizni tanlang</div>
+<div class="sector-grid">
+  {% for s in sectors %}
+  <a class="sector-card theme-{{ s.theme }}" href="{{ url_for('auth.login', sector=s.key) }}">
+    <div class="top">
+      <div class="sector-icon"><i class="bi bi-{{ s.icon }}"></i></div>
+      <h2>{{ s.title }}</h2>
+      <p>{{ s.subtitle }}</p>
+    </div>
+    <ul>
+      {% for f in s.features %}<li><i class="bi bi-check2-circle"></i> {{ f }}</li>{% endfor %}
+    </ul>
+    <div class="go">Kirish / Ro'yxatdan o'tish <i class="bi bi-arrow-right"></i></div>
+  </a>
+  {% endfor %}
+</div>
+<div class="footer">© {{ today().year }} BiznesPro — tadbirkorlar uchun boshqaruv tizimi</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "app/layout.html" %}
+{% from "app/_macros.html" import month_picker, pct_cell %}
+{% block title %}Kirim-chiqim{% endblock %}
+{% block heading %}<i class="bi bi-wallet2"></i> Kirim-chiqim{% endblock %}
+{% block content %}
+{% set inc, exp = ctx.income(), ctx.expense() %}
+{% set pinc, pexp = pctx.income(), pctx.expense() %}
+<div class="toolbar">
+  <div class="left">
+    <div class="seg">
+      <a href="{{ url_for('main.finance', oy=ym) }}" class="{{ 'active' if not kind }}">Hammasi</a>
+      <a href="{{ url_for('main.finance', oy=ym, tur='income') }}" class="{{ 'active' if kind == 'income' }}">Kirim</a>
+      <a href="{{ url_for('main.finance', oy=ym, tur='expense') }}" class="{{ 'active' if kind == 'expense' }}">Chiqim</a>
+    </div>
+  </div>
+  <div class="right">{{ month_picker('main.finance', ym) }}</div>
+</div>
+<div class="grid cols-3 mb">
+  <div class="card kpi"><div class="k-top">Kirim</div><div class="k-value pos">{{ inc|fmt('money') }}</div><div class="k-foot">o'tgan oyga nisbatan {{ pct_cell(growth(inc, pinc)) }}</div></div>
+  <div class="card kpi"><div class="k-top">Chiqim</div><div class="k-value neg">{{ exp|fmt('money') }}</div><div class="k-foot">o'tgan oyga nisbatan {{ pct_cell(growth(exp, pexp), 'down') }}</div></div>
+  <div class="card kpi"><div class="k-top">Balans (sof foyda)</div><div class="k-value {{ 'pos' if inc - exp >= 0 else 'neg' }}">{{ (inc - exp)|fmt('money') }}</div><div class="k-foot">o'tgan oy: {{ (pinc - pexp)|fmt('money') }}</div></div>
+</div>
+<div class="grid cols-3">
+  <div class="span-2">
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sana</th><th>Turi</th><th>Kategoriya</th><th>Izoh</th><th class="num">Summa</th><th></th></tr></thead>
+        <tbody>
+        {% for t in rows %}
+          <tr><td class="nowrap">{{ t.date }}</td><td>{{ 'Kirim' if t.kind == 'income' else 'Chiqim' }}</td>
+            <td>{{ t.category }} {% if t.source_module %}<span class="tag auto" title="Bo'limdan avtomatik yozilgan">avto</span>{% endif %}</td>
+            <td class="small muted">{{ t.note or '' }}</td>
+            <td class="num {{ 'pos' if t.kind == 'income' else 'neg' }}">{{ '+' if t.kind == 'income' else '−' }}{{ t.amount|fmt('money') }}</td>
+            <td class="actions">{% if not t.source_module %}
+              <form method="post" action="{{ url_for('main.finance_delete', tx_id=t.id) }}" data-confirm="O'chirilsinmi?">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="icon-btn"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<div class="card empty"><i class="bi bi-wallet2"></i>{{ month_label(ym) }} uchun yozuvlar yo'q.</div>{% endif %}
+  </div>
+  <div class="card" style="align-self:start">
+    <h3>Qo'lda kirim/chiqim qo'shish</h3>
+    <p class="small muted">Ijara, kommunal, soliq kabi xarajatlar uchun. Sotuv va xaridlar bo'limlardan avtomatik yoziladi.</p>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div class="field"><label>Turi</label>
+        <select name="kind"><option value="expense">Chiqim (xarajat)</option><option value="income">Kirim (daromad)</option></select></div>
+      <div class="field"><label>Kategoriya</label>
+        <input class="input" name="category" list="cats" required placeholder="Masalan: Ijara">
+        <datalist id="cats">{% for c in expense_categories + income_categories %}<option value="{{ c }}">{% endfor %}</datalist></div>
+      <div class="field"><label>Summa (so'm)</label><input class="input" name="amount" inputmode="numeric" required placeholder="0"></div>
+      <div class="field"><label>Sana</label><input class="input" type="date" name="date" value="{{ today().isoformat() }}" required></div>
+      <div class="field"><label>Izoh</label><input class="input" name="note"></div>
+      <button class="btn btn-block"><i class="bi bi-check2"></i> Saqlash</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "app/layout.html" %}
+{% from "app/_macros.html" import month_picker, insight_list %}
+{% block title %}Strategiya{% endblock %}
+{% block heading %}<i class="bi bi-bullseye"></i> Strategiya va tavsiyalar{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="left"><b>{{ month_label(ym) }}</b></div>
+  <div class="right">{{ month_picker('main.strategy', ym) }}</div>
+</div>
+<div class="grid cols-3 mb">
+  <div class="card span-2">
+    <h3><i class="bi bi-cpu"></i> Ma'lumotlaringiz asosidagi tahlil</h3>
+    <p class="small muted">Tizim kiritilgan raqamlarni o'tgan oy bilan solishtirib, avtomatik xulosa chiqaradi.</p>
+    {{ insight_list(insights) }}
+  </div>
+  <div class="card" style="align-self:start">
+    <h3><i class="bi bi-flag"></i> {{ month_label(ym) }} maqsadlari</h3>
+    {% for gl in goals %}
+    <div class="goal">
+      <div class="row"><b>{{ gl.label }}</b>{% if gl.target %}<span>{{ '%.0f'|format(gl.pct) }}%</span>{% endif %}</div>
+      {% if gl.target %}
+        <div class="progress"><div style="width:{{ [gl.pct, 100]|min }}%"></div></div>
+        <div class="small" style="margin-top:.4rem;line-height:1.7">
+          Erishildi: <b>{{ gl.actual|fmt('money') }}</b> / {{ gl.target|fmt('money') }}<br>
+          Qoldi: <b>{{ gl.left|fmt('money') }}</b>
+          {% if gl.per_day is not none and gl.left > 0 %}<br>Kuniga kerak: <b>{{ gl.per_day|fmt('money') }}</b> ({{ days.remaining }} kun qoldi){% endif %}
+          {% if gl.forecast is not none and days.remaining > 0 %}<br>Oy oxiri prognozi: <b class="{{ 'pos' if gl.on_track else 'neg' }}">{{ gl.forecast|fmt('money') }}</b>
+            {{ '— maqsadga yetiladi' if gl.on_track else '— hozirgi sur\'atda yetmaydi' }}{% endif %}
+        </div>
+      {% else %}<div class="small muted">Belgilanmagan</div>{% endif %}
+    </div>
+    {% endfor %}
+    <form method="post" class="mt">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div class="field"><label>Daromad maqsadi (so'm)</label>
+        <input class="input" name="revenue" inputmode="numeric" value="{{ goals[0].target or '' }}" placeholder="{{ suggestion or '' }}">
+        {% if suggestion %}<div class="hint">Tavsiya: o'tgan oydan +10% — {{ suggestion|fmt('money') }}</div>{% endif %}</div>
+      <div class="field"><label>Sof foyda maqsadi (so'm)</label>
+        <input class="input" name="profit" inputmode="numeric" value="{{ goals[1].target or '' }}"></div>
+      <button class="btn btn-block"><i class="bi bi-check2"></i> Maqsadlarni saqlash</button>
+    </form>
+  </div>
+</div>
+
+{% if abc %}
+<div class="card mb">
+  <div class="card-head"><h3><i class="bi bi-sort-down"></i> ABC tahlil (oxirgi {{ abc.days }} kun)</h3>
+    {% if abc.rows %}<span class="small muted">A: {{ abc.summary.A }} ta · B: {{ abc.summary.B }} ta · C: {{ abc.summary.C }} ta</span>{% endif %}</div>
+  <p class="small muted">A — daromadning 80% ini beruvchi asosiy pozitsiyalar (hech qachon tugamasin), B — keyingi 15%, C — atigi 5% (qisqartirish yoki aksiya qilish mumkin).</p>
+  {% if abc.rows %}
+  <div class="table-wrap" style="box-shadow:none"><table>
+    <thead><tr><th>#</th><th>Nomi</th><th class="num">Sotuv summasi</th><th class="num">Ulushi</th><th class="num">Jamlanma</th><th>Guruh</th></tr></thead>
+    <tbody>{% for r in abc.rows %}<tr><td>{{ loop.index }}</td><td>{{ r.name }}</td><td class="num">{{ r.value|fmt('money') }}</td>
+      <td class="num">{{ r.share|fmt('percent') }}</td><td class="num">{{ r.cum|fmt('percent') }}</td><td><span class="badge {{ r.group }}">{{ r.group }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><i class="bi bi-sort-down"></i>Sotuvlar kiritilgach tahlil paydo bo'ladi</div>{% endif %}
+</div>
+{% endif %}
+
+<h2 class="mb">{{ g.sector.title }} uchun o'sish strategiyalari</h2>
+<div class="playbook">
+  {% for title, text in g.sector.playbook %}
+  <div class="card"><h3><i class="bi bi-{{ ['rocket-takeoff','graph-up-arrow','people','cash-coin','gear','star'][loop.index0 % 6] }}"></i> {{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

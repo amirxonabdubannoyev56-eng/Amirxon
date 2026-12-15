@@ -1,0 +1,63 @@
+{% extends "app/layout.html" %}
+{% from "app/_macros.html" import month_picker, pct_cell, growth_badge %}
+{% block title %}Hisobotlar{% endblock %}
+{% block heading %}<i class="bi bi-bar-chart-line"></i> Hisobotlar{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="left"><b>{{ month_label(ym) }}</b><span class="muted small">va {{ month_label(prev_ym) }} taqqoslamasi</span></div>
+  <div class="right">{{ month_picker('main.reports', ym) }}
+    <a class="btn btn-light" href="{{ url_for('main.reports', oy=ym, csv=1) }}"><i class="bi bi-download"></i> Excel (CSV)</a></div>
+</div>
+<div class="card mb">
+  <h3>Oylik taqqoslash: {{ month_label(ym) }} va {{ month_label(prev_ym) }}</h3>
+  <div class="table-wrap" style="box-shadow:none">
+  <table>
+    <thead><tr><th>Ko'rsatkich</th><th class="num">{{ month_label(prev_ym) }}</th><th class="num">{{ month_label(ym) }}</th><th class="num">O'zgarish</th>{% if same %}<th class="num">1–{{ same[2] }} kunlar bo'yicha</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in cards %}
+      <tr><td><i class="bi bi-{{ c.icon }} muted"></i> {{ c.label }}</td><td class="num">{{ c.prev_fmt }}</td><td class="num"><b>{{ c.value_fmt }}</b></td>
+        <td class="num">{{ growth_badge(c.growth, c.trend, c.growth_unit) }}</td>
+        {% if same %}<td class="num">{{ growth_badge(c.same_growth, c.same_trend, c.growth_unit) }} <span class="small muted">({{ c.same_prev_fmt }})</span></td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if same %}<p class="small muted mt">Eslatma: {{ month_label(ym) }} hali tugamagan (bugun {{ same[2] }}-kun). "O'zgarish" ustuni to'liq o'tgan oy bilan, oxirgi ustun esa o'tgan oyning xuddi shu 1–{{ same[2] }} kunlari bilan taqqoslaydi (aniqroq).</p>{% endif %}
+</div>
+<div class="card mb">
+  <div class="card-head"><h3>So'nggi 12 oy dinamikasi</h3></div>
+  <div class="chart-box mb"><canvas data-chart='{{ {"type":"trend","labels":series|map(attribute="short")|list,"income":series|map(attribute="income")|list,"expense":series|map(attribute="expense")|list,"profit":series|map(attribute="profit")|list}|tojson }}'></canvas></div>
+  <div class="table-wrap" style="box-shadow:none">
+  <table>
+    <thead><tr><th>Oy</th><th class="num">Daromad</th><th class="num">O'sish</th><th class="num">Xarajat</th><th class="num">O'sish</th><th class="num">Sof foyda</th><th class="num">O'sish</th><th class="num">Rentabellik</th></tr></thead>
+    <tbody>
+    {% for s in series|reverse %}
+      <tr><td class="nowrap"><a href="{{ url_for('main.reports', oy=s.ym) }}">{{ s.label }}</a></td>
+        <td class="num">{{ s.income|fmt('money') }}</td><td class="num">{{ pct_cell(s.income_growth) }}</td>
+        <td class="num">{{ s.expense|fmt('money') }}</td><td class="num">{{ pct_cell(s.expense_growth, 'down') }}</td>
+        <td class="num {{ 'neg' if s.profit < 0 }}">{{ s.profit|fmt('money') }}</td><td class="num">{{ pct_cell(s.profit_growth) }}</td>
+        <td class="num">{{ s.margin|fmt('percent') if s.margin is not none else '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+<div class="grid cols-2">
+  {% for kind, title in [('income', 'Daromad tarkibi'), ('expense', 'Xarajat tarkibi')] %}
+  <div class="card">
+    <h3>{{ title }}</h3>
+    {% if cats[kind] %}
+    <table>
+      <thead><tr><th>Kategoriya</th><th class="num">O'tgan oy</th><th class="num">Shu oy</th><th class="num">O'zgarish</th>{% if same %}<th class="num">1–{{ same[2] }} kunlar bo'yicha</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in cats[kind] %}
+        <tr><td>{{ r.name }}</td><td class="num">{{ r.prev|fmt('money') }}</td><td class="num"><b>{{ r.cur|fmt('money') }}</b></td>
+          <td class="num">{{ pct_cell(growth(r.cur, r.prev), 'up' if kind == 'income' else 'down') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty"><i class="bi bi-pie-chart"></i>Ma'lumot yo'q</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

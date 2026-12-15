@@ -1,0 +1,27 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Kirish — {{ sector.title }}{% endblock %}
+{% block auth %}
+<div class="auth-tabs">
+  <a class="active" href="{{ url_for('auth.login', sector=sector.key) }}">Kirish</a>
+  <a href="{{ url_for('auth.register', sector=sector.key) }}">Ro'yxatdan o'tish</a>
+</div>
+<span class="sector-chip"><i class="bi bi-{{ sector.icon }}"></i> {{ sector.title }} <a href="{{ url_for('auth.landing') }}" class="small">o'zgartirish</a></span>
+<h1>Hisobingizga kiring</h1>
+<p class="muted">Parol to'g'ri bo'lsa, Gmail manzilingizga tasdiqlash kodi yuboriladi.</p>
+{% include "_flashes.html" %}
+<form method="post" autocomplete="on">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="email">Gmail manzil</label>
+    <div class="input-icon"><i class="bi bi-envelope"></i><input class="input" id="email" type="email" name="email" value="{{ email }}" placeholder="biznes@gmail.com" required autofocus></div>
+  </div>
+  <div class="field">
+    <label for="password">Parol</label>
+    <div class="input-icon"><i class="bi bi-lock"></i><input class="input" id="password" type="password" name="password" required>
+      <button type="button" class="pw-toggle" aria-label="Parolni ko'rsatish"><i class="bi bi-eye"></i></button></div>
+  </div>
+  <div style="text-align:right;margin:-.4rem 0 1rem"><a class="small" href="{{ url_for('auth.forgot', sector=sector.key) }}">Parolni unutdingizmi?</a></div>
+  <button class="btn btn-block" type="submit"><i class="bi bi-box-arrow-in-right"></i> Davom etish</button>
+</form>
+<p class="small muted" style="text-align:center;margin-top:1.2rem">Hisobingiz yo'qmi? <a href="{{ url_for('auth.register', sector=sector.key) }}">Ro'yxatdan o'ting</a></p>
+{% endblock %}

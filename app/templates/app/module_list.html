@@ -1,0 +1,53 @@
+{% extends "app/layout.html" %}
+{% from "app/_macros.html" import month_picker %}
+{% block title %}{{ module.title }}{% endblock %}
+{% block heading %}<i class="bi bi-{{ module.icon }}"></i> {{ module.title }}{% endblock %}
+{% block content %}
+{% if module.description %}<div class="module-desc"><i class="bi bi-info-circle"></i><div>{{ module.description }}</div></div>{% endif %}
+<div class="toolbar">
+  <div class="left">
+    <a class="btn" href="{{ url_for('main.module_new', key=module.key) }}"><i class="bi bi-plus-lg"></i> Yangi {{ module.singular }}</a>
+    <input class="input search" type="search" placeholder="Qidirish..." data-search="#records">
+  </div>
+  <div class="right">
+    {% if module.kind == 'journal' %}
+      <div class="seg">
+        <a href="{{ url_for('main.module_list', key=module.key, oy=ym) }}" class="{{ 'active' if not all_time }}">Oy bo'yicha</a>
+        <a href="{{ url_for('main.module_list', key=module.key, oy='hammasi') }}" class="{{ 'active' if all_time }}">Hammasi</a>
+      </div>
+      {% if not all_time %}{{ month_picker('main.module_list', ym, key=module.key) }}{% endif %}
+    {% endif %}
+    <a class="btn btn-light" href="{{ url_for('main.module_csv', key=module.key, oy=('hammasi' if all_time else ym)) }}"><i class="bi bi-download"></i> Excel (CSV)</a>
+  </div>
+</div>
+{% if table %}
+<div class="table-wrap">
+<table id="records">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for row in table %}
+    <tr class="{{ 'warn' if row.warn }}">
+      {% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+      <td class="actions">
+        {% if row.warn %}<span class="tag" style="background:#fef3c7;color:#92400e" title="Minimal qoldiqdan kam">kam qoldi</span>{% endif %}
+        <a class="icon-btn" href="{{ url_for('main.module_edit', key=module.key, rec_id=row.id) }}" title="Tahrirlash"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('main.module_delete', key=module.key, rec_id=row.id) }}" data-confirm="Rostdan ham o'chirilsinmi? Bog'liq ombor va moliya yozuvlari ham qaytariladi.">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="icon-btn" title="O'chirish"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  {% if totals and totals|select|list %}
+  <tfoot><tr>{% for t in totals %}<td>{{ t if t else ('Jami (' ~ table|length ~ ' ta)' if loop.first else '') }}</td>{% endfor %}<td></td></tr></tfoot>
+  {% endif %}
+</table>
+</div>
+{% else %}
+<div class="card empty"><i class="bi bi-{{ module.icon }}"></i>
+  {% if module.kind == 'journal' and not all_time %}{{ month_label(ym) }} uchun yozuvlar yo'q.{% else %}Hali yozuvlar yo'q.{% endif %}
+  <div class="mt"><a class="btn" href="{{ url_for('main.module_new', key=module.key) }}"><i class="bi bi-plus-lg"></i> Birinchi {{ module.singular }}ni qo'shish</a></div>
+</div>
+{% endif %}
+{% endblock %}

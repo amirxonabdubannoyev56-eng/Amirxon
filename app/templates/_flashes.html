@@ -1,0 +1,12 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flashes">
+{% for cat, msg in messages %}
+  <div class="alert alert-{{ cat if cat in ['ok','warn','danger','info','dev'] else 'info' }}">
+    <i class="bi bi-{{ {'ok':'check-circle','warn':'exclamation-triangle','danger':'x-circle','dev':'bug'}.get(cat, 'info-circle') }}"></i>
+    <div>{{ msg }}</div>
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}

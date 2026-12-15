@@ -1,0 +1,16 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Parolni tiklash{% endblock %}
+{% block auth %}
+<h1>Parolni tiklash</h1>
+<p class="muted">Ro'yxatdan o'tgan Gmail manzilingizni kiriting — unga tasdiqlash kodi yuboriladi.</p>
+{% include "_flashes.html" %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="email">Gmail manzil</label>
+    <div class="input-icon"><i class="bi bi-envelope"></i><input class="input" id="email" type="email" name="email" placeholder="biznes@gmail.com" required autofocus></div>
+  </div>
+  <button class="btn btn-block" type="submit"><i class="bi bi-send"></i> Kod yuborish</button>
+</form>
+<p class="small" style="text-align:center;margin-top:1rem"><a href="{{ url_for('auth.login', sector=sector.key) }}"><i class="bi bi-arrow-left"></i> Kirishga qaytish</a></p>
+{% endblock %}

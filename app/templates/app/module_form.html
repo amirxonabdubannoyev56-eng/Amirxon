@@ -1,0 +1,51 @@
+{% extends "app/layout.html" %}
+{% block title %}{{ module.title }}{% endblock %}
+{% block heading %}<i class="bi bi-{{ module.icon }}"></i> {{ module.title }}{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <div class="card-head"><h2>{{ ("Tahrirlash: " ~ module.singular) if existing else ("Yangi " ~ module.singular) }}</h2>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('main.module_list', key=module.key) }}"><i class="bi bi-arrow-left"></i> Ro'yxatga</a></div>
+  {% if module.description %}<div class="module-desc"><i class="bi bi-info-circle"></i><div>{{ module.description }}</div></div>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="grid-2">
+    {% for f in module.fields %}
+      {% set v = values.get(f.name, '') %}
+      <div class="field">
+        <label for="f-{{ f.name }}">{{ f.label }} {% if f.required and f.name not in module.autofill %}<span class="req">*</span>{% endif %}</label>
+        {% if f.type == 'select' %}
+          <select id="f-{{ f.name }}" name="{{ f.name }}">
+            {% if not f.required %}<option value="">—</option>{% endif %}
+            {% for o in f.options %}<option {% if o == v %}selected{% endif %}>{{ o }}</option>{% endfor %}
+          </select>
+        {% elif f.type == 'ref' %}
+          {% set opt = options[f.name] %}
+          <select id="f-{{ f.name }}" name="{{ f.name }}">
+            <option value="">{{ '— tanlang —' if f.required else '—' }}</option>
+            {% for id, label in opt['items'] %}<option value="{{ id }}" {% if v|string == id|string %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          {% if not opt['items'] %}<div class="hint">Avval <a href="{{ url_for('main.module_new', key=f.ref) }}">«{{ opt.module.title }}»</a> bo'limiga yozuv qo'shing.</div>{% endif %}
+        {% elif f.type == 'textarea' %}
+          <textarea id="f-{{ f.name }}" name="{{ f.name }}" rows="3">{{ v }}</textarea>
+        {% else %}
+          <input class="input" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ v }}"
+            type="{{ {'date':'date','month':'month','time':'time','phone':'tel'}.get(f.type, 'text') }}"
+            {% if f.type in ['money','number'] %}inputmode="decimal"{% endif %}
+            placeholder="{{ f.placeholder or ('0' if f.type in ['money','number'] else '') }}">
+        {% endif %}
+        {% if f.help %}<div class="hint">{{ f.help }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+    {% if module.field('qty') and module.field('price') %}
+    <div class="module-desc" style="justify-content:space-between"><span>Jami summa:</span><b id="live-total">0 so'm</b></div>
+    {% endif %}
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" type="submit"><i class="bi bi-check2"></i> Saqlash</button>
+      {% if not existing %}<button class="btn btn-light" type="submit" name="again" value="1"><i class="bi bi-plus"></i> Saqlash va yana qo'shish</button>{% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('main.module_list', key=module.key) }}">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% if hints %}<script type="application/json" id="autofill-hints">{{ hints|tojson }}</script>{% endif %}
+{% endblock %}
