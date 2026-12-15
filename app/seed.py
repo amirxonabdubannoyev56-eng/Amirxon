@@ -90,9 +90,9 @@ def seed_trade(s, rnd, days):
     for d in days:
         k = _growth(d, days)
         if d.weekday() in (0, 3):
-            for p in prods:
-                s.add("purchases", date=d.isoformat(), product=p, qty=rnd.randint(40, 90), supplier=sup)
-        for _ in range(int(rnd.randint(25, 40) * k)):
+            for p, w in zip(prods, weights):
+                s.add("purchases", date=d.isoformat(), product=p, qty=w * rnd.randint(10, 13), supplier=sup)
+        for _ in range(int(rnd.randint(60, 85) * k)):
             p = rnd.choices(prods, weights)[0]
             pay = rnd.choices(["Naqd", "Karta", "Qarzga"], [6, 4, 0.4])[0]
             s.add("sales", date=d.isoformat(), product=p, qty=rnd.randint(1, 3), payment=pay,
@@ -115,11 +115,13 @@ def seed_education(s, rnd, days):
                 (("Gulnora Aliyeva", "Ingliz tili", 5000000), ("Bekzod Tursunov", "Matematika", 4500000), ("Jasur Qodirov", "Dasturlash", 7000000))]
     groups = [s.add("groups", name=f"{n}-{i}", course=c, teacher=t, schedule="Du-Chor-Ju 15:00", capacity=12)
               for (n, c, t) in (("ENG", courses[0], teachers[0]), ("MATH", courses[1], teachers[1]), ("PY", courses[2], teachers[2])) for i in (1, 2)]
-    students = []
     first = ["Ali", "Vali", "Madina", "Shahzod", "Laylo", "Sevara", "Bobur", "Kamola", "Javohir", "Diyora", "Otabek", "Nigora"]
+    students = [s.add("students", name=f"{rnd.choice(first)} {rnd.choice(['Karimov', 'Aliyeva', 'Rasulov', 'Saidova'])}",
+                      phone="+998 90 000 00 00", group=groups[i % len(groups)], joined=days[0].isoformat(), status="Faol")
+                for i in range(70)]
     for d in days:
         k = _growth(d, days)
-        if rnd.random() < 0.55 * k:
+        if rnd.random() < 0.8 * k:
             src = rnd.choice(["Instagram", "Telegram", "Tanish orqali", "Reklama"])
             became = rnd.random() < (0.55 if src == "Tanish orqali" else 0.3)
             course = rnd.choice(courses)
@@ -133,7 +135,7 @@ def seed_education(s, rnd, days):
             ym = d.strftime("%Y-%m")
             for st in students:
                 rec = records.load(s.biz_id, "students", st)
-                if rec["status"] == "Faol" and rec["joined"] <= d.isoformat() and rnd.random() < 0.3 and d.day <= 8:
+                if rec["status"] == "Faol" and rec["joined"] <= d.isoformat() and rnd.random() < 0.45 and d.day <= 8:
                     paid = [p for p in records.list_records(s.biz_id, s.sector.module("payments")) if p["student"] == st and p["month"] == ym]
                     if not paid:
                         g = records.load(s.biz_id, "groups", rec["group"])
@@ -172,17 +174,18 @@ def seed_food(s, rnd, days):
             (("Osh", "Taomlar", 35000, 12000), ("Lag'mon", "Taomlar", 30000, 9000), ("Manti", "Taomlar", 28000, 9500),
              ("Achchiq-chuchuk", "Salatlar", 12000, 3500), ("Choy", "Ichimliklar", 5000, 800), ("Kola 0.5", "Ichimliklar", 9000, 6000),
              ("Shashlik", "Taomlar", 22000, 11000), ("Napoleon", "Shirinliklar", 18000, 6000))]
-    ings = [s.add("ingredients", name=n, unit="kg", stock=60, unit_price=p, min_stock=20) for n, p in
-            (("Go'sht", 95000), ("Guruch", 16000), ("Sabzi", 5000), ("Un", 6500))]
+    ing_spec = (("Go'sht", 95000, (8, 12), (1, 2)), ("Guruch", 16000, (12, 18), (2, 3)), ("Sabzi", 5000, (12, 18), (2, 3)),
+                ("Un", 6500, (12, 18), (2, 3)))
+    ings = [s.add("ingredients", name=n, unit="kg", stock=30, unit_price=p, min_stock=10) for n, p, _, _ in ing_spec]
     emps = [s.add("employees", name=n, position=p, salary=sal) for n, p, sal in
             (("Hasan oshpaz", "Oshpaz", 6000000), ("Lola", "Ofitsiant", 3000000), ("Murod", "Ofitsiant", 3000000))]
     for d in days:
         k = _growth(d, days)
         if d.weekday() in (0, 4):
-            for i in ings:
-                s.add("ingredient_purchases", date=d.isoformat(), ingredient=i, qty=rnd.randint(25, 45), supplier="Bozor")
-        for i in ings:
-            s.add("ingredient_usage", date=d.isoformat(), ingredient=i, qty=rnd.randint(3, 7))
+            for i, spec in zip(ings, ing_spec):
+                s.add("ingredient_purchases", date=d.isoformat(), ingredient=i, qty=rnd.randint(*spec[2]), supplier="Bozor")
+        for i, spec in zip(ings, ing_spec):
+            s.add("ingredient_usage", date=d.isoformat(), ingredient=i, qty=rnd.randint(*spec[3]))
         for _ in range(int(rnd.randint(30, 50) * k)):
             s.add("orders", date=d.isoformat(), item=rnd.choices(menu, [8, 5, 4, 4, 10, 4, 5, 2])[0], qty=rnd.randint(1, 3),
                   table=f"{rnd.randint(1, 15)}-stol", payment=rnd.choice(["Naqd", "Karta"]))

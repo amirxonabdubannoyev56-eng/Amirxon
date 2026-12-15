@@ -290,7 +290,10 @@ def reports():
                             [[s["label"], s["income"], s["expense"], s["profit"], s["margin"] if s["margin"] is not None else "",
                               s["income_growth"] if s["income_growth"] is not None else "",
                               s["profit_growth"] if s["profit_growth"] is not None else ""] for s in series])
-    return render_template("app/reports.html", ym=ym, series=series, cards=cards, cats=cats, prev_ym=shift_month(ym, -1), same=same)
+    first = next((i for i, s in enumerate(series) if s["income"] or s["expense"]), len(series))
+    history = series[first:]
+    return render_template("app/reports.html", ym=ym, series=series, history=history, cards=cards, cats=cats,
+                           prev_ym=shift_month(ym, -1), same=same)
 
 
 @bp.route("/strategiya", methods=["GET", "POST"])

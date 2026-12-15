@@ -31,7 +31,7 @@
   <table>
     <thead><tr><th>Oy</th><th class="num">Daromad</th><th class="num">O'sish</th><th class="num">Xarajat</th><th class="num">O'sish</th><th class="num">Sof foyda</th><th class="num">O'sish</th><th class="num">Rentabellik</th></tr></thead>
     <tbody>
-    {% for s in series|reverse %}
+    {% for s in history|reverse %}
       <tr><td class="nowrap"><a href="{{ url_for('main.reports', oy=s.ym) }}">{{ s.label }}</a></td>
         <td class="num">{{ s.income|fmt('money') }}</td><td class="num">{{ pct_cell(s.income_growth) }}</td>
         <td class="num">{{ s.expense|fmt('money') }}</td><td class="num">{{ pct_cell(s.expense_growth, 'down') }}</td>
@@ -47,15 +47,15 @@
   <div class="card">
     <h3>{{ title }}</h3>
     {% if cats[kind] %}
-    <table>
-      <thead><tr><th>Kategoriya</th><th class="num">O'tgan oy</th><th class="num">Shu oy</th><th class="num">O'zgarish</th>{% if same %}<th class="num">1–{{ same[2] }} kunlar bo'yicha</th>{% endif %}</tr></thead>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Kategoriya</th><th class="num">O'tgan oy</th><th class="num">Shu oy</th><th class="num">O'zgarish</th></tr></thead>
       <tbody>
       {% for r in cats[kind] %}
         <tr><td>{{ r.name }}</td><td class="num">{{ r.prev|fmt('money') }}</td><td class="num"><b>{{ r.cur|fmt('money') }}</b></td>
           <td class="num">{{ pct_cell(growth(r.cur, r.prev), 'up' if kind == 'income' else 'down') }}</td></tr>
       {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     {% else %}<div class="empty"><i class="bi bi-pie-chart"></i>Ma'lumot yo'q</div>{% endif %}
   </div>
   {% endfor %}
